@@ -1,11 +1,11 @@
-"""Optional-numba shim: the code runs (slowly) without numba, fast with it."""
-try:
-    from numba import njit
+"""Optional Numba. Falls back to plain Python so the package runs anywhere."""
+try:  # pragma: no cover
+    from numba import njit  # type: ignore
     HAVE_NUMBA = True
-except ImportError:  # pragma: no cover
+except Exception:  # pragma: no cover
     HAVE_NUMBA = False
 
     def njit(*args, **kwargs):
-        if len(args) == 1 and callable(args[0]) and not kwargs:
+        if args and callable(args[0]):
             return args[0]
         return lambda f: f

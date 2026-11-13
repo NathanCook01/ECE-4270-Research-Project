@@ -1,109 +1,225 @@
-"""Offline set-associative LLC simulator: LRU, SRRIP (2-bit, HP) and Belady OPT.
+"""Set-associative LLC simulator: LRU, SRRIP (2-bit RRPV) and Belady OPT.
 
-Rule 6.2: simulate ONCE over the whole continuous stream, then credit each miss to
-its window.  Never restart/flush at a window boundary."""
+Design rules (research plan, Section 1 and 6):
+  * Each policy is simulated ONCE over the whole continuous (set-sampled)
+    stream. Windows only slice the statistics afterwards (np.bincount).
+  * Sets are independent, so simulating a subset of sets is exact for those
+    sets for all three policies, and OPT <= LRU, SRRIP still holds exactly.
+  * Storage is a flat array indexed s*ways + w so the same kernel runs under
+    Numba (numpy arrays) or plain Python (lists, ~5x faster than numpy scalars).
+"""
 import numpy as np
-from .jit import njit
-from . import config as cfg
 
-LRU, SRRIP, OPT = 0, 1, 2
-POLICIES = {"lru": LRU, "srrip": SRRIP, "opt": OPT}
-BIG = np.int64(2**62)
+from .jit import njit, HAVE_NUMBA
+from . import config
+
+INF = np.iinfo(np.int64).max
+
+
+def _store(n, fill):
+    if HAVE_NUMBA:
+        return np.full(n, fill, dtype=np.int64)
+    return [fill] * n
+
+
+def _seq(a):
+    return a if HAVE_NUMBA else a.tolist()
+
+
+# --------------------------------------------------------------------------
+# Kernels. Each returns a 0/1 hit vector aligned with the input stream.
+# --------------------------------------------------------------------------
+@njit(cache=True)
+def _lru(sets, tags, ways, tag, last, hit):
+    for i in range(len(tags)):
+        base = sets[i] * ways
+        t = tags[i]
+        found = -1
+        inv = -1
+        for w in range(ways):
+            x = tag[base + w]
+            if x == t:
+                found = w
+                break
+            if x == -1 and inv == -1:
+                inv = w
+        if found >= 0:
+            hit[i] = 1
+            last[base + found] = i + 1
+            continue
+        if inv >= 0:
+            v = inv
+        else:
+            v = 0
+            m = last[base]
+            for w in range(1, ways):
+                if last[base + w] < m:
+                    m = last[base + w]
+                    v = w
+        tag[base + v] = t
+        last[base + v] = i + 1
+    return hit
 
 
 @njit(cache=True)
-def _next_use(ids, n_ids):
-    n = len(ids)
-    nxt = np.empty(n, np.int64)
-    last = np.full(n_ids, 2**62, np.int64)
-    for t in range(n - 1, -1, -1):
-        x = ids[t]
-        nxt[t] = last[x]
-        last[x] = t
+def _srrip(sets, tags, ways, tag, rrpv, hit):
+    # 2-bit RRPV: insert at 2 (long re-reference), hit -> 0, victim has 3.
+    for i in range(len(tags)):
+        base = sets[i] * ways
+        t = tags[i]
+        found = -1
+        inv = -1
+        for w in range(ways):
+            x = tag[base + w]
+            if x == t:
+                found = w
+                break
+            if x == -1 and inv == -1:
+                inv = w
+        if found >= 0:
+            hit[i] = 1
+            rrpv[base + found] = 0
+            continue
+        if inv >= 0:
+            v = inv
+        else:
+            v = -1
+            while v < 0:
+                for w in range(ways):
+                    if rrpv[base + w] == 3:
+                        v = w
+                        break
+                if v < 0:
+                    for w in range(ways):
+                        rrpv[base + w] += 1
+        tag[base + v] = t
+        rrpv[base + v] = 2
+    return hit
+
+
+@njit(cache=True)
+def _opt(sets, tags, nxt, ways, bypass, tag, nu, hit):
+    # Belady MIN: evict the block whose next use is furthest in the future.
+    for i in range(len(tags)):
+        base = sets[i] * ways
+        t = tags[i]
+        found = -1
+        inv = -1
+        for w in range(ways):
+            x = tag[base + w]
+            if x == t:
+                found = w
+                break
+            if x == -1 and inv == -1:
+                inv = w
+        if found >= 0:
+            hit[i] = 1
+            nu[base + found] = nxt[i]
+            continue
+        if inv >= 0:
+            tag[base + inv] = t
+            nu[base + inv] = nxt[i]
+            continue
+        v = 0
+        m = nu[base]
+        for w in range(1, ways):
+            if nu[base + w] > m:
+                m = nu[base + w]
+                v = w
+        if bypass == 1 and nxt[i] >= m:
+            continue            # incoming block is reused last: do not insert
+        tag[base + v] = t
+        nu[base + v] = nxt[i]
+    return hit
+
+
+# --------------------------------------------------------------------------
+def next_use(lines):
+    """Index of the next access to the same line (INF if none). O(n log n)."""
+    lines = np.asarray(lines, dtype=np.int64)
+    n = len(lines)
+    nxt = np.full(n, INF, dtype=np.int64)
+    if n < 2:
+        return nxt
+    order = np.lexsort((np.arange(n), lines))
+    same = lines[order[1:]] == lines[order[:-1]]
+    nxt[order[:-1][same]] = order[1:][same]
     return nxt
 
 
-@njit(cache=True)
-def _simulate(lines, nxt, n_sets, ways, policy):
+def prev_use(lines):
+    """Index of the previous access to the same line (-1 if none)."""
+    lines = np.asarray(lines, dtype=np.int64)
     n = len(lines)
-    tags = np.full((n_sets, ways), -1, np.int64)
-    st = np.zeros((n_sets, ways), np.int64)
-    miss = np.zeros(n, np.bool_)
-    for t in range(n):
-        x = lines[t]
-        s = x % n_sets
-        hit = -1
-        for w in range(ways):
-            if tags[s, w] == x:
-                hit = w
-                break
-        if hit >= 0:
-            if policy == 0:
-                st[s, hit] = t
-            elif policy == 1:
-                st[s, hit] = 0
-            else:
-                st[s, hit] = nxt[t]
-            continue
-        miss[t] = True
-        v = -1
-        for w in range(ways):               # fill an empty way first
-            if tags[s, w] == -1:
-                v = w
-                break
-        if v < 0:
-            if policy == 0:                 # LRU: oldest last-use time
-                v = 0
-                for w in range(1, ways):
-                    if st[s, w] < st[s, v]:
-                        v = w
-            elif policy == 2:               # OPT: furthest next use
-                v = 0
-                for w in range(1, ways):
-                    if st[s, w] > st[s, v]:
-                        v = w
-            else:                           # SRRIP: find RRPV==3, ageing the set if none
-                while v < 0:
-                    for w in range(ways):
-                        if st[s, w] == 3:
-                            v = w
-                            break
-                    if v < 0:
-                        for w in range(ways):
-                            st[s, w] += 1
-        tags[s, v] = x
-        if policy == 0:
-            st[s, v] = t
-        elif policy == 1:
-            st[s, v] = 2                    # SRRIP insertion: "long" re-reference interval
-        else:
-            st[s, v] = nxt[t]
-    return miss
+    prv = np.full(n, -1, dtype=np.int64)
+    if n < 2:
+        return prv
+    order = np.lexsort((np.arange(n), lines))
+    same = lines[order[1:]] == lines[order[:-1]]
+    prv[order[1:][same]] = order[:-1][same]
+    return prv
 
 
-def sample_mask(n_sets, k, seed=cfg.SEED):
-    """Boolean mask over sets. k<=0 or k>=n_sets -> every set."""
+def geometry(size_bytes, ways=None):
+    ways = ways or config.LLC_WAYS
+    n_sets = size_bytes // ((1 << config.LINE_BITS) * ways)
+    assert n_sets > 0 and (n_sets & (n_sets - 1)) == 0, "sets must be a power of two"
+    return n_sets, ways
+
+
+def sampled_sets(n_sets, k, seed=config.SEED):
+    """Pick k of n_sets sets uniformly at random (k=0 or k>=n_sets: all)."""
     if k <= 0 or k >= n_sets:
-        return np.ones(n_sets, bool)
+        return np.arange(n_sets)
     rng = np.random.default_rng(seed)
-    m = np.zeros(n_sets, bool)
-    m[rng.choice(n_sets, k, replace=False)] = True
-    return m
+    return np.sort(rng.choice(n_sets, size=k, replace=False))
 
 
-def simulate_policies(lines, wid, n_win, n_sets, ways, k_sets, policies=("lru", "srrip", "opt")):
-    """Run policies on the (optionally set-sampled) stream.
-    Returns {policy: (accesses_per_window, misses_per_window)} and the per-access miss arrays."""
-    mask = sample_mask(n_sets, k_sets)
-    keep = mask[lines % n_sets]
-    ln, wd = lines[keep], wid[keep]
-    ids, inv = np.unique(ln, return_inverse=True)
-    inv = inv.astype(np.int64)
-    nxt = _next_use(inv, len(ids)) if "opt" in policies else np.zeros(len(ln), np.int64)
-    acc = np.bincount(wd, minlength=n_win)[:n_win]
-    out, miss_arrays = {}, {}
+def simulate_policies(lines, size_bytes, ways=None, sample_sets=None,
+                      policies=("lru", "srrip", "opt"), opt_bypass=False, seed=config.SEED):
+    """Simulate each policy once over the continuous stream.
+
+    Returns (mask, hits) where mask selects the accesses that fall in sampled
+    sets and hits[policy] is a uint8 vector aligned with lines[mask].
+    """
+    lines = np.asarray(lines, dtype=np.int64)
+    n_sets, ways = geometry(size_bytes, ways)
+    k = config.SAMPLE_SETS if sample_sets is None else sample_sets
+    chosen = sampled_sets(n_sets, k, seed)
+    set_of = lines & (n_sets - 1)
+    if len(chosen) == n_sets:
+        mask = np.ones(len(lines), dtype=bool)
+        remap = set_of
+    else:
+        lut = np.full(n_sets, -1, dtype=np.int64)
+        lut[chosen] = np.arange(len(chosen))
+        mask = lut[set_of] >= 0
+        remap = lut[set_of[mask]]
+    sl = lines[mask]
+    ns = len(chosen)
+    S, T = _seq(remap.astype(np.int64)), _seq(sl)
+    out = {}
     for p in policies:
-        miss = _simulate(ln, nxt, n_sets, ways, POLICIES[p])
-        miss_arrays[p] = miss
-        out[p] = (acc, np.bincount(wd[miss], minlength=n_win)[:n_win])
-    return out, miss_arrays
+        hit = _store(len(sl), 0)
+        if p == "lru":
+            h = _lru(S, T, ways, _store(ns * ways, -1), _store(ns * ways, 0), hit)
+        elif p == "srrip":
+            h = _srrip(S, T, ways, _store(ns * ways, -1), _store(ns * ways, 3), hit)
+        elif p == "opt":
+            nx = _seq(next_use(sl))
+            h = _opt(S, T, nx, ways, int(opt_bypass), _store(ns * ways, -1),
+                     _store(ns * ways, 0), hit)
+        else:
+            raise ValueError(p)
+        out[p] = np.asarray(h, dtype=np.uint8)
+    return mask, out
+
+
+def per_window(window_ids, hits, n_windows):
+    """Credit accesses and misses to windows after the continuous run."""
+    acc = np.bincount(window_ids, minlength=n_windows)
+    res = {"accesses": acc}
+    for p, h in hits.items():
+        res[f"miss_{p}"] = np.bincount(window_ids, weights=1 - h.astype(np.int64),
+                                       minlength=n_windows).astype(np.int64)
+    return res

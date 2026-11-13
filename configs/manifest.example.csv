@@ -1,3 +1,0 @@
-benchmark,trace_id,trace_path,dump_path,champsim_noprefetch,champsim_ideal,category,split
-mcf,t0,/scratch/traces/mcf_t0.champsimtrace.xz,/scratch/dumps/mcf_t0.llc.csv.xz,/scratch/champsim/mcf_t0.noprefetch.csv,/scratch/champsim/mcf_t0.ideal.csv,irregular,dev
-lbm,t0,/scratch/traces/lbm_t0.champsimtrace.xz,/scratch/dumps/lbm_t0.llc.csv.xz,/scratch/champsim/lbm_t0.noprefetch.csv,/scratch/champsim/lbm_t0.ideal.csv,regular,heldout

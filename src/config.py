@@ -1,45 +1,55 @@
-"""Central configuration.  EVERY value marked CHECK must be verified against the
-frozen starter kit before week-2 results are trusted (never use memory/defaults).
+"""Central configuration. Every schema or machine assumption lives here.
 
-The G1_* environment variables below exist only so unit tests can run on tiny
-synthetic data.  For real results do NOT override G1_WINDOW / G1_WAYS / G1_LLC_KB.
+Items marked CHECK must be confirmed against the starter kit / project leads
+before any real number is produced (research plan, Section 10).
 """
 import os
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-FIGURES = ROOT / "figures"
+# ---- Address and window geometry -------------------------------------------
+LINE_BITS = 6                                            # 64-byte lines (addr >> 6)
+WINDOW = int(os.environ.get("G1_WINDOW", 1_000_000))     # instructions per window
+WARMUP = int(os.environ.get("G1_WARMUP", 0))             # CHECK: warm-up instructions
 
-WINDOW = int(os.environ.get("G1_WINDOW", 1_000_000))      # frozen by the project leads
-LINE_SHIFT = 6                                            # 64-byte lines
-WAYS = int(os.environ.get("G1_WAYS", 16))                 # CHECK: LLC associativity in the starter-kit config
-_kb = os.environ.get("G1_LLC_KB", "1024,2048,4096")       # CHECK: LLC sizes (KB) of the 1/2/4 MB configs
-LLC_KB = dict(zip(("1mb", "2mb", "4mb"), [int(x) for x in _kb.split(",")]))
-SAMPLE_SETS = int(os.environ.get("G1_SAMPLE_SETS", 128))  # 0 => simulate every set (no sampling)
-SEED = 0
+# ---- LLC geometry ----------------------------------------------------------
+LLC_WAYS = int(os.environ.get("G1_WAYS", 16))            # CHECK: associativity
+# Sizes in bytes. G1_LLC_SCALE divides every size (synthetic runs use 32).
+_SCALE = int(os.environ.get("G1_LLC_SCALE", 1))
+LLC_SIZES = {
+    "1mb": (1 << 20) // _SCALE,
+    "2mb": (2 << 20) // _SCALE,
+    "4mb": (4 << 20) // _SCALE,
+}
+BASE_SIZE = "2mb"                                        # CHECK: ChampSim base config
 
-# Access-dump schema.  CHECK against the starter-kit README and edit here only.
-STREAM_COLS = dict(inst="inst", level="level", type="type", line="line", addr=None, pc="pc")
-LLC_LEVEL = "LLC"                       # value of the level column for LLC accesses (None => no filter)
-DEMAND_TYPES = {"LOAD", "RFO"}          # demand = loads + stores(RFO); writebacks/prefetches excluded
+# ---- Set sampling ----------------------------------------------------------
+SAMPLE_SETS = int(os.environ.get("G1_SAMPLE_SETS", 0))   # 0 = simulate every set
+SAMPLING_ERROR_MAX_PP = 2.0                              # max |error| in pct points
 
-# ChampSim per-window output schema.  CHECK against the shared result-file format.
-CHAMPSIM_COLS = dict(window_id="window_id", ipc="ipc", mpki="llc_mpki",
-                     instructions="instructions", cycles="cycles")
+# ---- Reuse distance --------------------------------------------------------
+REUSE_RATE = float(os.environ.get("G1_REUSE_RATE", 1.0)) # 1.0 exact, 0.01 SHARDS
 
-# A window with LRU-OPT miss-rate gap below this (absolute) is reported as "no headroom"
-NO_HEADROOM_EPS = 0.005                 # agree this threshold with the project leads
+# ---- Predictors ------------------------------------------------------------
+PRED_TABLE_BITS = 20                                     # 2^20-entry direct-mapped
 
+# ---- Headroom thresholds ---------------------------------------------------
+NO_HEADROOM_ABS = 0.005      # LRU-OPT miss-rate gap below 0.5 pp => "no headroom"
+LRU_VS_CHAMPSIM_TOL = 0.15   # placeholder; justify in the report
+MPKI_FILTER = 1.0            # analysis C "MPKI >= 1" share
 
-def get_warmup() -> int:
-    """Warm-up length in instructions. Must be set explicitly from the starter kit."""
-    v = os.environ.get("G1_WARMUP")
-    if v is None:
-        raise RuntimeError("Set G1_WARMUP (instructions) from the starter-kit config; "
-                           "never guess it.")
-    return int(v)
+# ---- Stream schema (CHECK against dump README) -----------------------------
+STREAM_COLS = ["inst", "pc", "addr", "type"]
+DEMAND_TYPES = {"LOAD", "RFO"}       # writebacks and prefetches are excluded
+LLC_LEVEL = "LLC"
 
+# ---- ChampSim per-window output (CHECK) ------------------------------------
+# Maps the kit's column names (keys) to the canonical names used downstream.
+# cycles_nopf / cycles_ideal come from the two runs joined per window.
+CHAMPSIM_COLS = {"window_id": "window_id", "instructions": "instructions",
+                 "cycles_nopf": "cycles_nopf", "cycles_ideal": "cycles_ideal",
+                 "llc_load_miss": "llc_load_miss"}
 
-def n_sets(label: str) -> int:
-    return LLC_KB[label] * 1024 // 64 // WAYS
+# ---- Oracle-prefetch proxy -------------------------------------------------
+PROXY_LOOKBACK = 2000        # accesses
+PROXY_NEIGHBOR = 4           # +/- lines
+
+SEED = 1234

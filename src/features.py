@@ -1,48 +1,50 @@
-"""Per-window workload features from the RAW trace (per-PC deltas need PCs of all loads)."""
+"""Per-window workload features from the access stream.
+
+Per-PC line deltas capture the regularity a PC-indexed prefetcher could learn.
+Entropy and top-delta share are averaged over PCs weighted by the number of
+deltas per PC, so a handful of rare PCs cannot dominate a window.
+"""
 import numpy as np
 import pandas as pd
-from . import trace_reader as tr
-from .predictors import DeltaPredictor
 
 
-def delta_features(pc, line):
-    """Entropy and stride regularity of per-PC line deltas, weighted by #deltas of each PC.
-    PCs with < 3 accesses in the window are skipped (as in the guide)."""
-    nan = (np.nan, np.nan)
-    if len(pc) < 3:
-        return nan
-    order = np.argsort(pc, kind="stable")                  # group by PC, keep time order inside
-    p, l = pc[order], line[order]
-    same = p[1:] == p[:-1]
-    d, dp = (l[1:] - l[:-1])[same], p[1:][same]
-    if len(d) == 0:
-        return nan
-    c = pd.DataFrame({"pc": dp, "d": d}).groupby(["pc", "d"], sort=False).size().rename("c").reset_index()
-    c["tot"] = c.groupby("pc")["c"].transform("sum")
-    c = c[c.tot >= 2]                                      # >=3 accesses => >=2 deltas
-    if c.empty:
-        return nan
-    pr = c["c"] / c["tot"]
-    c = c.assign(h=-(pr * np.log2(pr)))
-    g = c.groupby("pc").agg(H=("h", "sum"), mx=("c", "max"), tot=("tot", "first"))
-    w = g["tot"]
-    return float((g["H"] * w).sum() / w.sum()), float(((g["mx"] / g["tot"]) * w).sum() / w.sum())
+def pc_deltas(df):
+    """Adds column 'delta' = line - previous line of the same PC (NaN at first use).
+    df must be in program order and contain columns pc, line."""
+    prev = df.groupby("pc", sort=False)["line"].shift(1)
+    return (df["line"] - prev)
 
 
-def features_for_trace(path, warmup=None):
-    """One row per full window: features + delta/stride predictor accuracy & coverage."""
-    dp, sp = DeltaPredictor(k=2), DeltaPredictor(k=1)
-    rows = []
-    for wid, recs in tr.iter_windows(path, warmup):
-        refs = tr.mem_refs(recs)
-        ld = refs["is_load"]
-        pcs, lines = refs["pc"][ld], refs["line"][ld]
-        ent, reg = delta_features(pcs, lines)
-        dacc, dcov = dp.process(pcs, lines)
-        sacc, scov = sp.process(pcs, lines)
-        rows.append(dict(window_id=wid, delta_entropy=ent, stride_regularity=reg,
-                         working_set_lines=int(len(np.unique(refs["line"]))),
-                         n_loads=int(ld.sum()), n_stores=int((~ld).sum()),
-                         delta_pred_acc=dacc, delta_pred_cov=dcov,
-                         stride_pred_acc=sacc, stride_pred_cov=scov))
-    return pd.DataFrame(rows)
+def window_features(df, n_windows):
+    """df columns: window, pc, line, is_load. Returns one row per window."""
+    out = pd.DataFrame({"window_id": np.arange(n_windows)})
+    d = df.assign(delta=pc_deltas(df)).dropna(subset=["delta"])
+    d = d.astype({"delta": np.int64})
+
+    c = d.groupby(["window", "pc", "delta"], sort=False).size().rename("c").reset_index()
+    n_wp = c.groupby(["window", "pc"])["c"].transform("sum")
+    c["p"] = c["c"] / n_wp
+    c["plogp"] = -c["p"] * np.log2(c["p"])
+    per_pc = c.groupby(["window", "pc"]).agg(H=("plogp", "sum"), top=("p", "max"),
+                                             n=("c", "sum")).reset_index()
+    per_pc["wH"] = per_pc["H"] * per_pc["n"]
+    per_pc["wT"] = per_pc["top"] * per_pc["n"]
+    agg = per_pc.groupby("window").agg(wH=("wH", "sum"), wT=("wT", "sum"), n=("n", "sum"),
+                                       pcs=("pc", "nunique"))
+    ent = (agg["wH"] / agg["n"]).rename("delta_entropy")
+    reg = (agg["wT"] / agg["n"]).rename("stride_regularity")
+
+    # Global (PC-agnostic) delta entropy: what an address-only predictor sees.
+    g = df["line"].diff()
+    gd = pd.DataFrame({"window": df["window"], "g": g}).dropna()
+    gc = gd.groupby(["window", "g"]).size().rename("c").reset_index()
+    gc["p"] = gc["c"] / gc.groupby("window")["c"].transform("sum")
+    gH = (-gc["p"] * np.log2(gc["p"])).groupby(gc["window"]).sum().rename("global_delta_entropy")
+
+    basic = df.groupby("window").agg(accesses=("line", "size"),
+                                     working_set=("line", "nunique"),
+                                     load_share=("is_load", "mean"),
+                                     distinct_pcs=("pc", "nunique"))
+    feats = pd.concat([basic, ent, reg, gH], axis=1).reset_index().rename(
+        columns={"window": "window_id"})
+    return out.merge(feats, on="window_id", how="left")

@@ -1,8 +1,7 @@
-numpy>=1.26
+numpy>=1.24
 pandas>=2.0
-scipy>=1.11
+scipy>=1.10
 scikit-learn>=1.3
-matplotlib>=3.8
-numba>=0.59        # strongly recommended: 50-200x faster cache simulator / reuse / predictors
-pyarrow>=14        # only if the access dumps are Parquet
-# torch>=2.2       # stretch goal only
+matplotlib>=3.7
+numba>=0.59  # optional
+# torch>=2.1  # stretch goal only

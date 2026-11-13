@@ -1,11 +1,19 @@
 #!/bin/sh
-# TEMPLATE - two CONTINUOUS ChampSim runs per trace: no prefetcher, and ideal memory.
-# Each must write the shared per-window result file (window_id, instructions, cycles, ipc, llc_mpki, ...).
-set -e
-KIT=${KIT:?path to starter kit}
-OUT=${OUT:?output dir for ChampSim per-window results}
-while IFS=, read -r bench trace_id trace_path rest; do
-  [ "$bench" = benchmark ] && continue
-  # <starter-kit run script> --config "$KIT/<no_prefetch_config>" --trace "$trace_path" --out "$OUT/${bench}_${trace_id}.noprefetch.csv"
-  # <starter-kit run script> --config "$KIT/<ideal_memory_config>" --trace "$trace_path" --out "$OUT/${bench}_${trace_id}.ideal.csv"
-done < configs/manifest.csv
+# TEMPLATE: ChampSim no-prefetch and ideal-memory runs, one job per trace.
+# Fill BIN_* from the starter kit. The ideal-memory binary is built from a
+# configuration in which every LLC access hits (kit README); do not hand-patch
+# the simulator (research plan, Section 6.1).
+set -eu
+WARMUP=${G1_WARMUP:?set G1_WARMUP}
+SIM=${G1_SIM_INSTR:-200000000}
+BIN_NOPF=${BIN_NOPF:-bin/champsim_nopf}
+BIN_IDEAL=${BIN_IDEAL:-bin/champsim_ideal}
+OUT=${OUT:-champsim_out}
+mkdir -p "$OUT"
+tail -n +2 configs/manifest.csv | while IFS=, read -r bench tid cat split stream cpath trace; do
+  for v in nopf ideal; do
+    eval BIN=\$BIN_$(echo $v | tr a-z A-Z)
+    echo "$BIN --warmup-instructions $WARMUP --simulation-instructions $SIM $trace > $OUT/${bench}_${tid}_$v.log"
+    # sbatch --wrap "..."  # one cluster job per (trace, variant)
+  done
+done
