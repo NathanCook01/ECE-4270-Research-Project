@@ -48,7 +48,7 @@ mr = mr.sort_values("miss_opt_2mb")
 f, a = plt.subplots(figsize=(9, 3.4))
 x = np.arange(len(mr)); w = 0.27
 for i, (c, lab) in enumerate(zip(mr.columns, ["LRU", "SRRIP", "OPT (Belady)"])):
-    a.bar(x + (i - 1) * w, mr[c], w, color=C[i], label=lab)
+    a.bar(x + (i - 1) * w, mr[c], w, color=C[i % len(C)], label=lab)
 a.set_xticks(x, mr.index, rotation=20); a.set_ylabel("LLC miss rate (2 MB-equiv.)")
 a.set_ylim(0, 1.18); a.legend(frameon=False, ncol=3, loc="upper left"); f.tight_layout()
 f.savefig("figures/P1_missrate_by_policy.png", dpi=170); plt.close(f)
@@ -59,7 +59,7 @@ v["abs"] = v.err_pp.abs()
 s = v.groupby(["trace", "k"])["abs"].max().unstack(0)
 f, a = plt.subplots(figsize=(5.2, 3.4))
 for i, c in enumerate(s.columns):
-    a.plot(s.index, s[c], "o-", color=C[i], label=c)
+    a.plot(s.index, s[c], "o-", color=C[i % len(C)], label=c)
 a.axhline(2.0, ls=":", c="k"); a.text(s.index.min(), 2.3, "2 pp threshold", fontsize=8)
 a.set_xscale("log", base=2); a.set_xlabel("sampled sets k (of 64)"); a.set_ylabel("max |error| (pp)")
 a.legend(frameon=False, fontsize=8); f.tight_layout()

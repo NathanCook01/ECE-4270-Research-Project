@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 configs/manifest.csv
 tests/synth/
+*.csv
+*.csv.gz
