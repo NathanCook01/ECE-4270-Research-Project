@@ -8,7 +8,7 @@ import os
 # ---- Address and window geometry -------------------------------------------
 LINE_BITS = 6                                            # 64-byte lines (addr >> 6)
 WINDOW = int(os.environ.get("G1_WINDOW", 1_000_000))     # instructions per window
-WARMUP = int(os.environ.get("G1_WARMUP", 0))             # CHECK: warm-up instructions
+WARMUP = int(os.environ.get("G1_WARMUP", 50_000_000))             # CHECK: warm-up instructions
 
 # ---- LLC geometry ----------------------------------------------------------
 LLC_WAYS = int(os.environ.get("G1_WAYS", 16))            # CHECK: associativity

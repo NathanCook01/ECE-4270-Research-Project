@@ -1,0 +1,226 @@
+benchmark,trace_id,check,severity,passed,detail
+602.gcc_s,0,"opt<=lru,srrip_1mb",hard,True,lru=1873193 srrip=1873193 opt=1736748
+602.gcc_s,0,srrip<=lru_1mb,soft,True,1873193 vs 1873193
+602.gcc_s,0,"opt<=lru,srrip_2mb",hard,True,lru=1872795 srrip=1872794 opt=1613366
+602.gcc_s,0,srrip<=lru_2mb,soft,True,1872794 vs 1872795
+602.gcc_s,0,"opt<=lru,srrip_4mb",hard,True,lru=1865140 srrip=1861252 opt=1363588
+602.gcc_s,0,srrip<=lru_4mb,soft,True,1861252 vs 1865140
+602.gcc_s,0,champsim_instr_per_window,hard,True,
+602.gcc_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+602.gcc_s,0,window_ids_contiguous,hard,True,
+602.gcc_s,1,"opt<=lru,srrip_1mb",hard,True,lru=3554240 srrip=3554240 opt=3552932
+602.gcc_s,1,srrip<=lru_1mb,soft,True,3554240 vs 3554240
+602.gcc_s,1,"opt<=lru,srrip_2mb",hard,True,lru=3554237 srrip=3554235 opt=3552932
+602.gcc_s,1,srrip<=lru_2mb,soft,True,3554235 vs 3554237
+602.gcc_s,1,"opt<=lru,srrip_4mb",hard,True,lru=3554027 srrip=3553908 opt=3552932
+602.gcc_s,1,srrip<=lru_4mb,soft,True,3553908 vs 3554027
+602.gcc_s,1,champsim_instr_per_window,hard,True,
+602.gcc_s,1,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+602.gcc_s,1,window_ids_contiguous,hard,True,
+602.gcc_s,2,"opt<=lru,srrip_1mb",hard,True,lru=137346 srrip=136651 opt=100249
+602.gcc_s,2,srrip<=lru_1mb,soft,True,136651 vs 137346
+602.gcc_s,2,"opt<=lru,srrip_2mb",hard,True,lru=124899 srrip=123838 opt=88172
+602.gcc_s,2,srrip<=lru_2mb,soft,True,123838 vs 124899
+602.gcc_s,2,"opt<=lru,srrip_4mb",hard,True,lru=92813 srrip=94629 opt=84320
+602.gcc_s,2,srrip<=lru_4mb,soft,False,94629 vs 92813
+602.gcc_s,2,champsim_instr_per_window,hard,True,
+602.gcc_s,2,lru_vs_champsim_mpki,soft,True,rel_diff=0.093
+602.gcc_s,2,window_ids_contiguous,hard,True,
+603.bwaves_s,0,"opt<=lru,srrip_1mb",hard,True,lru=14840 srrip=14840 opt=14840
+603.bwaves_s,0,srrip<=lru_1mb,soft,True,14840 vs 14840
+603.bwaves_s,0,"opt<=lru,srrip_2mb",hard,True,lru=14840 srrip=14840 opt=14840
+603.bwaves_s,0,srrip<=lru_2mb,soft,True,14840 vs 14840
+603.bwaves_s,0,"opt<=lru,srrip_4mb",hard,True,lru=14840 srrip=14840 opt=14840
+603.bwaves_s,0,srrip<=lru_4mb,soft,True,14840 vs 14840
+603.bwaves_s,0,champsim_instr_per_window,hard,True,
+603.bwaves_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+603.bwaves_s,0,window_ids_contiguous,hard,True,
+605.mcf_s,0,"opt<=lru,srrip_1mb",hard,True,lru=24947973 srrip=24726166 opt=13567417
+605.mcf_s,0,srrip<=lru_1mb,soft,True,24726166 vs 24947973
+605.mcf_s,0,"opt<=lru,srrip_2mb",hard,True,lru=24800667 srrip=23532749 opt=6904995
+605.mcf_s,0,srrip<=lru_2mb,soft,True,23532749 vs 24800667
+605.mcf_s,0,"opt<=lru,srrip_4mb",hard,True,lru=1784936 srrip=1466678 opt=787270
+605.mcf_s,0,srrip<=lru_4mb,soft,True,1466678 vs 1784936
+605.mcf_s,0,champsim_instr_per_window,hard,True,
+605.mcf_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.001
+605.mcf_s,0,window_ids_contiguous,hard,True,
+605.mcf_s,1,"opt<=lru,srrip_1mb",hard,True,lru=10331780 srrip=10331780 opt=8476812
+605.mcf_s,1,srrip<=lru_1mb,soft,True,10331780 vs 10331780
+605.mcf_s,1,"opt<=lru,srrip_2mb",hard,True,lru=10331767 srrip=10331617 opt=6601490
+605.mcf_s,1,srrip<=lru_2mb,soft,True,10331617 vs 10331767
+605.mcf_s,1,"opt<=lru,srrip_4mb",hard,True,lru=8252094 srrip=7317080 opt=3383462
+605.mcf_s,1,srrip<=lru_4mb,soft,True,7317080 vs 8252094
+605.mcf_s,1,champsim_instr_per_window,hard,True,
+605.mcf_s,1,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+605.mcf_s,1,window_ids_contiguous,hard,True,
+607.cactuBSSN_s,0,"opt<=lru,srrip_1mb",hard,True,lru=193923 srrip=193923 opt=193923
+607.cactuBSSN_s,0,srrip<=lru_1mb,soft,True,193923 vs 193923
+607.cactuBSSN_s,0,"opt<=lru,srrip_2mb",hard,True,lru=193923 srrip=193923 opt=193923
+607.cactuBSSN_s,0,srrip<=lru_2mb,soft,True,193923 vs 193923
+607.cactuBSSN_s,0,"opt<=lru,srrip_4mb",hard,True,lru=193923 srrip=193923 opt=193923
+607.cactuBSSN_s,0,srrip<=lru_4mb,soft,True,193923 vs 193923
+607.cactuBSSN_s,0,champsim_instr_per_window,hard,True,
+607.cactuBSSN_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+607.cactuBSSN_s,0,window_ids_contiguous,hard,True,
+619.lbm_s,0,"opt<=lru,srrip_1mb",hard,True,lru=5329972 srrip=5329972 opt=5130292
+619.lbm_s,0,srrip<=lru_1mb,soft,True,5329972 vs 5329972
+619.lbm_s,0,"opt<=lru,srrip_2mb",hard,True,lru=5329972 srrip=5329972 opt=4932858
+619.lbm_s,0,srrip<=lru_2mb,soft,True,5329972 vs 5329972
+619.lbm_s,0,"opt<=lru,srrip_4mb",hard,True,lru=5329970 srrip=5329970 opt=4565206
+619.lbm_s,0,srrip<=lru_4mb,soft,True,5329970 vs 5329970
+619.lbm_s,0,champsim_instr_per_window,hard,True,
+619.lbm_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+619.lbm_s,0,window_ids_contiguous,hard,True,
+620.omnetpp_s,0,"opt<=lru,srrip_1mb",hard,True,lru=2117399 srrip=2117241 opt=1714297
+620.omnetpp_s,0,srrip<=lru_1mb,soft,True,2117241 vs 2117399
+620.omnetpp_s,0,"opt<=lru,srrip_2mb",hard,True,lru=2083915 srrip=2068223 opt=1525863
+620.omnetpp_s,0,srrip<=lru_2mb,soft,True,2068223 vs 2083915
+620.omnetpp_s,0,"opt<=lru,srrip_4mb",hard,True,lru=1899740 srrip=1860631 opt=1284848
+620.omnetpp_s,0,srrip<=lru_4mb,soft,True,1860631 vs 1899740
+620.omnetpp_s,0,champsim_instr_per_window,hard,True,
+620.omnetpp_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.023
+620.omnetpp_s,0,window_ids_contiguous,hard,True,
+623.xalancbmk_s,0,"opt<=lru,srrip_1mb",hard,True,lru=2057460 srrip=2057456 opt=856749
+623.xalancbmk_s,0,srrip<=lru_1mb,soft,True,2057456 vs 2057460
+623.xalancbmk_s,0,"opt<=lru,srrip_2mb",hard,True,lru=2055992 srrip=2055992 opt=466697
+623.xalancbmk_s,0,srrip<=lru_2mb,soft,True,2055992 vs 2055992
+623.xalancbmk_s,0,"opt<=lru,srrip_4mb",hard,True,lru=32385 srrip=32375 opt=32309
+623.xalancbmk_s,0,srrip<=lru_4mb,soft,True,32375 vs 32385
+623.xalancbmk_s,0,champsim_instr_per_window,hard,True,
+623.xalancbmk_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.001
+623.xalancbmk_s,0,window_ids_contiguous,hard,True,
+625.x264_s,0,"opt<=lru,srrip_1mb",hard,True,lru=38579 srrip=38579 opt=37145
+625.x264_s,0,srrip<=lru_1mb,soft,True,38579 vs 38579
+625.x264_s,0,"opt<=lru,srrip_2mb",hard,True,lru=37785 srrip=37801 opt=37145
+625.x264_s,0,srrip<=lru_2mb,soft,False,37801 vs 37785
+625.x264_s,0,"opt<=lru,srrip_4mb",hard,True,lru=37147 srrip=37147 opt=37145
+625.x264_s,0,srrip<=lru_4mb,soft,True,37147 vs 37147
+625.x264_s,0,champsim_instr_per_window,hard,True,
+625.x264_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.045
+625.x264_s,0,window_ids_contiguous,hard,True,
+631.deepsjeng_s,0,"opt<=lru,srrip_1mb",hard,True,lru=55996 srrip=55996 opt=54833
+631.deepsjeng_s,0,srrip<=lru_1mb,soft,True,55996 vs 55996
+631.deepsjeng_s,0,"opt<=lru,srrip_2mb",hard,True,lru=55242 srrip=55242 opt=54833
+631.deepsjeng_s,0,srrip<=lru_2mb,soft,True,55242 vs 55242
+631.deepsjeng_s,0,"opt<=lru,srrip_4mb",hard,True,lru=54839 srrip=54839 opt=54833
+631.deepsjeng_s,0,srrip<=lru_4mb,soft,True,54839 vs 54839
+631.deepsjeng_s,0,champsim_instr_per_window,hard,True,
+631.deepsjeng_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.001
+631.deepsjeng_s,0,window_ids_contiguous,hard,True,
+638.imagick_s,0,"opt<=lru,srrip_1mb",hard,True,lru=21633 srrip=21633 opt=21633
+638.imagick_s,0,srrip<=lru_1mb,soft,True,21633 vs 21633
+638.imagick_s,0,"opt<=lru,srrip_2mb",hard,True,lru=21633 srrip=21633 opt=21633
+638.imagick_s,0,srrip<=lru_2mb,soft,True,21633 vs 21633
+638.imagick_s,0,"opt<=lru,srrip_4mb",hard,True,lru=21633 srrip=21633 opt=21633
+638.imagick_s,0,srrip<=lru_4mb,soft,True,21633 vs 21633
+638.imagick_s,0,champsim_instr_per_window,hard,True,
+638.imagick_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+638.imagick_s,0,window_ids_contiguous,hard,True,
+641.leela_s,0,"opt<=lru,srrip_1mb",hard,True,lru=35838 srrip=35838 opt=34790
+641.leela_s,0,srrip<=lru_1mb,soft,True,35838 vs 35838
+641.leela_s,0,"opt<=lru,srrip_2mb",hard,True,lru=35596 srrip=35596 opt=34790
+641.leela_s,0,srrip<=lru_2mb,soft,True,35596 vs 35596
+641.leela_s,0,"opt<=lru,srrip_4mb",hard,True,lru=34792 srrip=34792 opt=34790
+641.leela_s,0,srrip<=lru_4mb,soft,True,34792 vs 34792
+641.leela_s,0,champsim_instr_per_window,hard,True,
+641.leela_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.026
+641.leela_s,0,window_ids_contiguous,hard,True,
+644.nab_s,0,"opt<=lru,srrip_1mb",hard,True,lru=102530 srrip=102530 opt=100876
+644.nab_s,0,srrip<=lru_1mb,soft,True,102530 vs 102530
+644.nab_s,0,"opt<=lru,srrip_2mb",hard,True,lru=102480 srrip=102480 opt=100876
+644.nab_s,0,srrip<=lru_2mb,soft,True,102480 vs 102480
+644.nab_s,0,"opt<=lru,srrip_4mb",hard,True,lru=101534 srrip=101534 opt=100876
+644.nab_s,0,srrip<=lru_4mb,soft,True,101534 vs 101534
+644.nab_s,0,champsim_instr_per_window,hard,True,
+644.nab_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.005
+644.nab_s,0,window_ids_contiguous,hard,True,
+648.exchange2_s,0,"opt<=lru,srrip_1mb",hard,True,lru=18 srrip=18 opt=18
+648.exchange2_s,0,srrip<=lru_1mb,soft,True,18 vs 18
+648.exchange2_s,0,"opt<=lru,srrip_2mb",hard,True,lru=18 srrip=18 opt=18
+648.exchange2_s,0,srrip<=lru_2mb,soft,True,18 vs 18
+648.exchange2_s,0,"opt<=lru,srrip_4mb",hard,True,lru=18 srrip=18 opt=18
+648.exchange2_s,0,srrip<=lru_4mb,soft,True,18 vs 18
+648.exchange2_s,0,champsim_instr_per_window,hard,True,
+648.exchange2_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+648.exchange2_s,0,window_ids_contiguous,hard,True,
+649.fotonik3d_s,0,"opt<=lru,srrip_1mb",hard,True,lru=10807 srrip=10807 opt=10807
+649.fotonik3d_s,0,srrip<=lru_1mb,soft,True,10807 vs 10807
+649.fotonik3d_s,0,"opt<=lru,srrip_2mb",hard,True,lru=10807 srrip=10807 opt=10807
+649.fotonik3d_s,0,srrip<=lru_2mb,soft,True,10807 vs 10807
+649.fotonik3d_s,0,"opt<=lru,srrip_4mb",hard,True,lru=10807 srrip=10807 opt=10807
+649.fotonik3d_s,0,srrip<=lru_4mb,soft,True,10807 vs 10807
+649.fotonik3d_s,0,champsim_instr_per_window,hard,True,
+649.fotonik3d_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+649.fotonik3d_s,0,window_ids_contiguous,hard,True,
+654.roms_s,0,"opt<=lru,srrip_1mb",hard,True,lru=104768 srrip=104399 opt=84779
+654.roms_s,0,srrip<=lru_1mb,soft,True,104399 vs 104768
+654.roms_s,0,"opt<=lru,srrip_2mb",hard,True,lru=95709 srrip=95513 opt=82577
+654.roms_s,0,srrip<=lru_2mb,soft,True,95513 vs 95709
+654.roms_s,0,"opt<=lru,srrip_4mb",hard,True,lru=82715 srrip=82920 opt=81845
+654.roms_s,0,srrip<=lru_4mb,soft,False,82920 vs 82715
+654.roms_s,0,champsim_instr_per_window,hard,True,
+654.roms_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.073
+654.roms_s,0,window_ids_contiguous,hard,True,
+657.xz_s,0,"opt<=lru,srrip_1mb",hard,True,lru=83682 srrip=83682 opt=83682
+657.xz_s,0,srrip<=lru_1mb,soft,True,83682 vs 83682
+657.xz_s,0,"opt<=lru,srrip_2mb",hard,True,lru=83682 srrip=83682 opt=83682
+657.xz_s,0,srrip<=lru_2mb,soft,True,83682 vs 83682
+657.xz_s,0,"opt<=lru,srrip_4mb",hard,True,lru=83682 srrip=83682 opt=83682
+657.xz_s,0,srrip<=lru_4mb,soft,True,83682 vs 83682
+657.xz_s,0,champsim_instr_per_window,hard,True,
+657.xz_s,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+657.xz_s,0,window_ids_contiguous,hard,True,
+gtrace_charlie,0,"opt<=lru,srrip_1mb",hard,True,lru=1976397 srrip=1976347 opt=1724583
+gtrace_charlie,0,srrip<=lru_1mb,soft,True,1976347 vs 1976397
+gtrace_charlie,0,"opt<=lru,srrip_2mb",hard,True,lru=1956541 srrip=1945368 opt=1650135
+gtrace_charlie,0,srrip<=lru_2mb,soft,True,1945368 vs 1956541
+gtrace_charlie,0,"opt<=lru,srrip_4mb",hard,True,lru=1848707 srrip=1819431 opt=1575515
+gtrace_charlie,0,srrip<=lru_4mb,soft,True,1819431 vs 1848707
+gtrace_charlie,0,champsim_instr_per_window,hard,True,
+gtrace_charlie,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.001
+gtrace_charlie,0,window_ids_contiguous,hard,True,
+ligra_BFSCC,0,"opt<=lru,srrip_1mb",hard,True,lru=4512785 srrip=4512785 opt=4512764
+ligra_BFSCC,0,srrip<=lru_1mb,soft,True,4512785 vs 4512785
+ligra_BFSCC,0,"opt<=lru,srrip_2mb",hard,True,lru=4512785 srrip=4512785 opt=4512764
+ligra_BFSCC,0,srrip<=lru_2mb,soft,True,4512785 vs 4512785
+ligra_BFSCC,0,"opt<=lru,srrip_4mb",hard,True,lru=4512785 srrip=4512785 opt=4512764
+ligra_BFSCC,0,srrip<=lru_4mb,soft,True,4512785 vs 4512785
+ligra_BFSCC,0,champsim_instr_per_window,hard,True,
+ligra_BFSCC,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+ligra_BFSCC,0,window_ids_contiguous,hard,True,
+ligra_BellmanFord,0,"opt<=lru,srrip_1mb",hard,True,lru=4998759 srrip=4998759 opt=4998759
+ligra_BellmanFord,0,srrip<=lru_1mb,soft,True,4998759 vs 4998759
+ligra_BellmanFord,0,"opt<=lru,srrip_2mb",hard,True,lru=4998759 srrip=4998759 opt=4998759
+ligra_BellmanFord,0,srrip<=lru_2mb,soft,True,4998759 vs 4998759
+ligra_BellmanFord,0,"opt<=lru,srrip_4mb",hard,True,lru=4998759 srrip=4998759 opt=4998759
+ligra_BellmanFord,0,srrip<=lru_4mb,soft,True,4998759 vs 4998759
+ligra_BellmanFord,0,champsim_instr_per_window,hard,True,
+ligra_BellmanFord,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+ligra_BellmanFord,0,window_ids_contiguous,hard,True,
+ligra_PageRankDelta,0,"opt<=lru,srrip_1mb",hard,True,lru=3822128 srrip=3822128 opt=3822128
+ligra_PageRankDelta,0,srrip<=lru_1mb,soft,True,3822128 vs 3822128
+ligra_PageRankDelta,0,"opt<=lru,srrip_2mb",hard,True,lru=3822128 srrip=3822128 opt=3822128
+ligra_PageRankDelta,0,srrip<=lru_2mb,soft,True,3822128 vs 3822128
+ligra_PageRankDelta,0,"opt<=lru,srrip_4mb",hard,True,lru=3822128 srrip=3822128 opt=3822128
+ligra_PageRankDelta,0,srrip<=lru_4mb,soft,True,3822128 vs 3822128
+ligra_PageRankDelta,0,champsim_instr_per_window,hard,True,
+ligra_PageRankDelta,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+ligra_PageRankDelta,0,window_ids_contiguous,hard,True,
+ligra_Triangle,0,"opt<=lru,srrip_1mb",hard,True,lru=3724843 srrip=3719735 opt=2770656
+ligra_Triangle,0,srrip<=lru_1mb,soft,True,3719735 vs 3724843
+ligra_Triangle,0,"opt<=lru,srrip_2mb",hard,True,lru=3569635 srrip=3450475 opt=2377491
+ligra_Triangle,0,srrip<=lru_2mb,soft,True,3450475 vs 3569635
+ligra_Triangle,0,"opt<=lru,srrip_4mb",hard,True,lru=2894477 srrip=2524532 opt=2161151
+ligra_Triangle,0,srrip<=lru_4mb,soft,True,2524532 vs 2894477
+ligra_Triangle,0,champsim_instr_per_window,hard,True,
+ligra_Triangle,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+ligra_Triangle,0,window_ids_contiguous,hard,True,
+llama2_7b,0,"opt<=lru,srrip_1mb",hard,True,lru=7118234 srrip=7118234 opt=7116933
+llama2_7b,0,srrip<=lru_1mb,soft,True,7118234 vs 7118234
+llama2_7b,0,"opt<=lru,srrip_2mb",hard,True,lru=7118234 srrip=7118234 opt=7116933
+llama2_7b,0,srrip<=lru_2mb,soft,True,7118234 vs 7118234
+llama2_7b,0,"opt<=lru,srrip_4mb",hard,True,lru=7118230 srrip=7118230 opt=7116933
+llama2_7b,0,srrip<=lru_4mb,soft,True,7118230 vs 7118230
+llama2_7b,0,champsim_instr_per_window,hard,True,
+llama2_7b,0,lru_vs_champsim_mpki,soft,True,rel_diff=0.000
+llama2_7b,0,window_ids_contiguous,hard,True,

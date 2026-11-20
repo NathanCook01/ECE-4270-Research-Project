@@ -1,0 +1,35 @@
+== target h_repl > 0.000 ==
+|--- cold_share <= 1.00
+|   |--- stride_regularity <= 0.02
+|   |   |--- class: 0
+|   |--- stride_regularity >  0.02
+|   |   |--- log_reuse_p90 <= 4.33
+|   |   |   |--- class: 1
+|   |   |--- log_reuse_p90 >  4.33
+|   |   |   |--- class: 1
+|--- cold_share >  1.00
+|   |--- class: 0
+
+== target h_mem_rel > 0.167 ==
+|--- log_mpki <= 0.59
+|   |--- log_mpki <= 0.32
+|   |   |--- log_mpki <= 0.22
+|   |   |   |--- class: 0
+|   |   |--- log_mpki >  0.22
+|   |   |   |--- class: 0
+|   |--- log_mpki >  0.32
+|   |   |--- cold_share <= 0.40
+|   |   |   |--- class: 1
+|   |   |--- cold_share >  0.40
+|   |   |   |--- class: 0
+|--- log_mpki >  0.59
+|   |--- cold_share <= 0.95
+|   |   |--- stride_regularity <= 0.71
+|   |   |   |--- class: 1
+|   |   |--- stride_regularity >  0.71
+|   |   |   |--- class: 1
+|   |--- cold_share >  0.95
+|   |   |--- delta_entropy <= 2.59
+|   |   |   |--- class: 1
+|   |   |--- delta_entropy >  2.59
+|   |   |   |--- class: 1
